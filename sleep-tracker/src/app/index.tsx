@@ -42,6 +42,12 @@ export default function HomeScreen() {
         description="Review your recent sleep patterns"
         onPress={() => router.push("/sleep-statistics")}
       />
+
+      <NavigationCard
+        title="Login"
+        description="Log in to your account"
+        onPress={() => router.push("/login")}
+      />
     </SafeAreaView>
   );
 }
