@@ -1,0 +1,52 @@
+{
+  "users": [
+    {
+      "id": "user_seed_001",
+      "name": "Student One",
+      "email": "student1@example.com",
+      "passwordHash": "$2b$10$GVInFO08JqfkxiqvlsCpfe/KVApLud1JvtpUoLi18B1ix9Ng/Xmke",
+      "createdAt": "2026-03-01T12:00:00.000Z"
+    },
+    {
+      "id": "user_1795936841503_6dd5gkg7",
+      "name": "Test Student",
+      "email": "teststudent@example.com",
+      "passwordHash": "$2b$10$iiM07EC0gBxKvOgBD6MOCuUo7wioT9YCmvOE4tN1b9E88ir8Qvay6",
+      "createdAt": "2026-11-29T07:20:41.503Z"
+    }
+  ],
+  "sleep-entries": [
+    {
+      "id": 1,
+      "userId": "user_seed_001",
+      "date": "2026-02-10",
+      "bedTime": "22:45",
+      "wakeTime": "06:30",
+      "quality": 4
+    },
+    {
+      "id": 2,
+      "userId": "user_seed_001",
+      "date": "2026-02-11",
+      "bedTime": "23:15",
+      "wakeTime": "07:00",
+      "quality": 3
+    },
+    {
+      "id": 3,
+      "userId": "user_seed_001",
+      "date": "2026-02-12",
+      "bedTime": "22:10",
+      "wakeTime": "06:40",
+      "quality": 5
+    },
+    {
+      "id": 4,
+      "userId": "user_seed_001",
+      "date": "2026-11-29",
+      "bedTime": "22:30",
+      "wakeTime": "06:30",
+      "quality": 4
+    }
+  ]
+}
