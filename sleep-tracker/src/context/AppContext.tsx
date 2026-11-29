@@ -20,6 +20,11 @@ type AppContextType = {
   setUser: (user: User | null) => void;
   setToken: (token: string | null) => void;
   login: (email: string, password: string) => Promise<string>;
+  register: (
+    name: string,
+    email: string,
+    password: string
+  ) => Promise<string>;
 };
 
 const AppContext = createContext<AppContextType | undefined>(
@@ -41,7 +46,7 @@ export function AppProvider({
     const response = await fetch(`${API_BASE_URL}/auth/login`, {
         method: "POST",
         headers: {
-            "Content-Type": "application/json",
+            "Content-Type": "Application/json",
         },
         body: JSON.stringify({
             email,
@@ -52,7 +57,35 @@ export function AppProvider({
     const data = await response.json();
 
     if(!response.ok){
-        throw new Error (data.error || "Login Failed");
+        throw new Error (data.error || "Login failed.");
+    }
+
+    setUser(data.user);
+    setToken(data.token);
+
+    return data.message;
+  };
+
+  const register = async (
+    name: string,
+    email: string,
+    password: string
+  ) => {
+    const response = await fetch(`${API_BASE_URL}/auth/register`,{
+        method: "POST",
+        headers: {
+            "Content-Type": "Application/json",
+        },
+        body: JSON.stringify({
+            name,
+            email,
+            password,
+        }),
+    });
+
+    const data = await response.json();
+    if(!response.ok){
+        throw new Error(data.error || "Registration failed.");
     }
 
     setUser(data.user);
@@ -71,6 +104,7 @@ export function AppProvider({
         setUser,
         setToken,
         login,
+        register,
       }}
     >
       {children}
