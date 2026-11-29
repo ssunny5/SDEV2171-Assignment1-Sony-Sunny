@@ -1,20 +1,19 @@
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, TextInput, View, type TextInputProps} from "react-native";
 
-type FormFieldProps = {
+type FormFieldProps = TextInputProps & {
     label: string;
-    value: string;
 };
 
 export default function FormField({
     label,
-    value,
+    ...props
 }: FormFieldProps) {
     return (
         <View style={styles.container}>
             <Text style={styles.label}>{label}</Text>
             <TextInput
                 style={styles.input}
-                defaultValue={value}
+                {...props}
             />
         </View>
     );    
