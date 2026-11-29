@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "@/constants/api";
 import {
   createContext,
   useContext,
@@ -18,6 +19,7 @@ type AppContextType = {
   isRestoring: boolean;
   setUser: (user: User | null) => void;
   setToken: (token: string | null) => void;
+  login: (email: string, password: string) => Promise<string>;
 };
 
 const AppContext = createContext<AppContextType | undefined>(
@@ -35,6 +37,30 @@ export function AppProvider({
   const isAuthenticated = user !== null && token !== null;
   const isRestoring = false;
 
+  const login = async (email: string, password: string) => {
+    const response = await fetch(`${API_BASE_URL}/auth/login`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+            email,
+            password,
+        }),
+    });
+
+    const data = await response.json();
+
+    if(!response.ok){
+        throw new Error (data.error || "Login Failed");
+    }
+
+    setUser(data.user);
+    setToken(data.token);
+
+    return data.message;
+  };
+
   return (
     <AppContext.Provider
       value={{
@@ -44,6 +70,7 @@ export function AppProvider({
         isRestoring,
         setUser,
         setToken,
+        login,
       }}
     >
       {children}
