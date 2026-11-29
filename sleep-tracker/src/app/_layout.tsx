@@ -25,6 +25,10 @@ export default function RootLayout() {
           name="sleep-statistics" 
           options={{ title: "Sleep Statistics"}}
         />
+        <Stack.Screen
+          name="login"
+          options={{ title: "Login" }}
+        />
       </Stack>
       </AppProvider>
   );
