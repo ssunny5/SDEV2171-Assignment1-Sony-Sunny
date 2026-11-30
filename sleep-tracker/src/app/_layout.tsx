@@ -29,6 +29,10 @@ export default function RootLayout() {
           name="login"
           options={{ title: "Login" }}
         />
+        <Stack.Screen
+          name="register"
+          options={{ title: "Registration" }}
+        />
       </Stack>
       </AppProvider>
   );
