@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { router } from "expo-router"
 import {
   ActivityIndicator,
   Pressable,
@@ -103,58 +104,74 @@ export default function LoginScreen() {
           <Text style={styles.buttonText}>Login</Text>
         )}
       </Pressable>
+      <Pressable
+        onPress={() => router.push("/register")}
+        disabled={loading}
+      >
+        <Text style={styles.registerLink}>
+          Create an account
+        </Text>
+      </Pressable>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F7F8F1",
-    padding: 24,
-  },
+    container: {
+        flex: 1,
+        backgroundColor: "#F7F8F1",
+        padding: 24,
+    },
 
-  title: {
-    fontSize: 32,
-    fontWeight: "800",
-    color: "#111827",
-    marginTop: 20,
-    marginBottom: 10,
-  },
+    title: {
+        fontSize: 32,
+        fontWeight: "800",
+        color: "#111827",
+        marginTop: 20,
+        marginBottom: 10,
+    },
 
-  subtitle: {
-    fontSize: 16,
-    color: "#6B7280",
-    marginBottom: 30,
-  },
+    subtitle: {
+        fontSize: 16,
+        color: "#6B7280",
+        marginBottom: 30,
+    },
 
-  button: {
-    backgroundColor: "#166534",
-    padding: 16,
-    borderRadius: 12,
-    alignItems: "center",
-    marginTop: 10,
-  },
+    button: {
+        backgroundColor: "#166534",
+        padding: 16,
+        borderRadius: 12,
+        alignItems: "center",
+        marginTop: 10,
+    },
 
-  buttonText: {
-    color: "#FACC15",
-    fontSize: 16,
-    fontWeight: "700",
-  },
+    buttonText: {
+        color: "#FACC15",
+        fontSize: 16,
+        fontWeight: "700",
+    },
 
-  disabledButton: {
-    opacity: 0.6,
-  },
+    disabledButton: {
+        opacity: 0.6,
+    },
 
-  errorText: {
-    color: "#DC2626",
-    fontSize: 14,
-    marginBottom: 12,
-  },
+    errorText: {
+        color: "#DC2626",
+        fontSize: 14,
+        marginBottom: 12,
+    },
 
-  successText: {
-    color: "#166534",
-    fontSize: 14,
-    marginBottom: 12,
-  },
+    successText: {
+        color: "#166534",
+        fontSize: 14,
+        marginBottom: 12,
+    },
+
+    registerLink: {
+        color: "#166534",
+        fontSize: 15,
+        fontWeight: "600",
+        textAlign: "center",
+        marginTop: 20,
+    },
 });
