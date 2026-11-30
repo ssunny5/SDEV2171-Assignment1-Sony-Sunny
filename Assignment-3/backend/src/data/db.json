@@ -13,6 +13,13 @@
       "email": "teststudent@example.com",
       "passwordHash": "$2b$10$iiM07EC0gBxKvOgBD6MOCuUo7wioT9YCmvOE4tN1b9E88ir8Qvay6",
       "createdAt": "2026-11-29T07:20:41.503Z"
+    },
+    {
+      "id": "user_1796013546180_0x7xi4ib",
+      "name": "Sony test",
+      "email": "sony@example.com",
+      "passwordHash": "$2b$10$Rh8B/L8HkzJS3w5NKB7X.OlD.vzPvr5T6r31S8xXLE.1xRgseUlZa",
+      "createdAt": "2026-11-30T04:39:06.180Z"
     }
   ],
   "sleep-entries": [
