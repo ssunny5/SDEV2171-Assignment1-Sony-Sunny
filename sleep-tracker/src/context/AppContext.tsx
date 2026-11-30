@@ -25,6 +25,7 @@ type AppContextType = {
     email: string,
     password: string
   ) => Promise<string>;
+  logout: () => void;
 };
 
 const AppContext = createContext<AppContextType | undefined>(
@@ -46,7 +47,7 @@ export function AppProvider({
     const response = await fetch(`${API_BASE_URL}/auth/login`, {
         method: "POST",
         headers: {
-            "Content-Type": "Application/json",
+            "Content-Type": "application/json",
         },
         body: JSON.stringify({
             email,
@@ -74,7 +75,7 @@ export function AppProvider({
     const response = await fetch(`${API_BASE_URL}/auth/register`,{
         method: "POST",
         headers: {
-            "Content-Type": "Application/json",
+            "Content-Type": "application/json",
         },
         body: JSON.stringify({
             name,
@@ -94,6 +95,11 @@ export function AppProvider({
     return data.message;
   };
 
+  const logout = () => {
+    setUser(null);
+    setToken(null);
+  };
+
   return (
     <AppContext.Provider
       value={{
@@ -105,6 +111,7 @@ export function AppProvider({
         setToken,
         login,
         register,
+        logout,
       }}
     >
       {children}
