@@ -27,6 +27,13 @@ export type SleepEntry = {
   quality: number;
 };
 
+export type SleepEntryInput = {
+  date: string;
+  bedTime: string;
+  wakeTime: string;
+  quality: number;
+};
+
 type AppContextType = {
   user: User | null;
   token: string | null;
@@ -45,6 +52,7 @@ type AppContextType = {
   sleepLoading: boolean;
   sleepError: string;
   loadSleepEntries: () => Promise<void>;
+  addSleepEntry: (entry: SleepEntryInput) => Promise<void>;
 };
 
 const AppContext = createContext<AppContextType | undefined>(
@@ -240,6 +248,47 @@ export function AppProvider({
     }
   }, [token, logout]);
 
+  const addSleepEntry = async (entry: SleepEntryInput) => {
+    if (!token) {
+      throw new Error("Please log in first.");
+    }
+
+    const response = await fetch(
+      `${API_BASE_URL}/sleep-entries`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(entry),
+      }
+    );
+
+    if (response.status === 401) {
+      await logout();
+      throw new Error("Session expired. Please log in again.");
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Failed to save sleep entry."
+      );
+    }
+
+    if (!data.entry || typeof data.entry.id !== "number") {
+      throw new Error("Unexpected response from the server.");
+    }
+
+    setSleepEntries((previousEntries) => [
+      data.entry,
+      ...previousEntries,
+    ]);
+  };
+
+
   useEffect(() => {
     if (isAuthenticated) {
       loadSleepEntries();
@@ -262,6 +311,7 @@ export function AppProvider({
         sleepLoading,
         sleepError,
         loadSleepEntries,
+        addSleepEntry,
       }}
     >
       {children}
