@@ -61,6 +61,22 @@
       "bedTime": "22:30",
       "wakeTime": "06:30",
       "quality": 4
+    },
+    {
+      "id": 5,
+      "userId": "user_1796105093676_jt8ee9hq",
+      "date": "2026-11-30",
+      "bedTime": "22:30",
+      "wakeTime": "06:30",
+      "quality": 3
+    },
+    {
+      "id": 6,
+      "userId": "user_1796105093676_jt8ee9hq",
+      "date": "2026-12-01",
+      "bedTime": "00:59",
+      "wakeTime": "06:00",
+      "quality": 1
     }
   ]
 }
