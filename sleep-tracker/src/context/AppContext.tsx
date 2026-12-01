@@ -3,6 +3,7 @@ import { Alert, Platform } from "react-native";
 import { API_BASE_URL } from "@/constants/api";
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useState,
@@ -171,7 +172,7 @@ export function AppProvider({
     return data.message;
   };
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     try {
       if (Platform.OS !== "web") {
         await SecureStore.deleteItemAsync(TOKEN_KEY);
@@ -185,9 +186,9 @@ export function AppProvider({
       console.error("Logout failed:", error);
       Alert.alert("Logout failed", "Please try again.");
     }
-  };
+  }, []);
 
-  const loadSleepEntries = async () => {
+  const loadSleepEntries = useCallback(async () => {
     if (!token) {
       return;
     }
@@ -237,7 +238,13 @@ export function AppProvider({
     } finally {
       setSleepLoading(false);
     }
-  };
+  }, [token, logout]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      loadSleepEntries();
+    }
+  }, [isAuthenticated, loadSleepEntries]);
 
   return (
     <AppContext.Provider
