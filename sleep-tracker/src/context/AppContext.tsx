@@ -1,10 +1,15 @@
+import * as SecureStore from "expo-secure-store";
+import { Alert, Platform } from "react-native";
 import { API_BASE_URL } from "@/constants/api";
 import {
   createContext,
   useContext,
+  useEffect,
   useState,
   type ReactNode,
 } from "react";
+
+const TOKEN_KEY = "auth_token";
 
 type User = {
   id: string;
@@ -25,7 +30,7 @@ type AppContextType = {
     email: string,
     password: string
   ) => Promise<string>;
-  logout: () => void;
+  logout: () => Promise<void>;
 };
 
 const AppContext = createContext<AppContextType | undefined>(
@@ -39,26 +44,77 @@ export function AppProvider({
 }) {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
+  const [isRestoring, setIsRestoring] = useState(true);
 
   const isAuthenticated = user !== null && token !== null;
-  const isRestoring = false;
+
+  useEffect(() => {
+    const restoreSession = async () => {
+      try {
+        if (Platform.OS === "web") {
+          return;
+        }
+
+        const savedToken =
+          await SecureStore.getItemAsync(TOKEN_KEY);
+
+        if (!savedToken) {
+          return;
+        }
+
+        const response = await fetch(
+          `${API_BASE_URL}/auth/me`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${savedToken}`,
+            },
+          }
+        );
+
+        if (response.status === 401) {
+          await SecureStore.deleteItemAsync(TOKEN_KEY);
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error("Unable to restore session.");
+        }
+
+        const data = await response.json();
+
+        setUser(data.user);
+        setToken(savedToken);
+      } catch (error) {
+        console.error("Session restoration failed:", error);
+      } finally {
+        setIsRestoring(false);
+      }
+    };
+
+    restoreSession();
+  }, []);
 
   const login = async (email: string, password: string) => {
     const response = await fetch(`${API_BASE_URL}/auth/login`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-            email,
-            password,
-        }),
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email,
+        password,
+      }),
     });
 
     const data = await response.json();
 
-    if(!response.ok){
-        throw new Error (data.error || "Login failed.");
+    if (!response.ok) {
+      throw new Error(data.error || "Login failed.");
+    }
+
+    if (Platform.OS !== "web") {
+      await SecureStore.setItemAsync(TOKEN_KEY, data.token);
     }
 
     setUser(data.user);
@@ -72,21 +128,25 @@ export function AppProvider({
     email: string,
     password: string
   ) => {
-    const response = await fetch(`${API_BASE_URL}/auth/register`,{
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-            name,
-            email,
-            password,
-        }),
+    const response = await fetch(`${API_BASE_URL}/auth/register`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        name,
+        email,
+        password,
+      }),
     });
 
     const data = await response.json();
-    if(!response.ok){
-        throw new Error(data.error || "Registration failed.");
+    if (!response.ok) {
+      throw new Error(data.error || "Registration failed.");
+    }
+
+    if (Platform.OS !== "web") {
+      await SecureStore.setItemAsync(TOKEN_KEY, data.token);
     }
 
     setUser(data.user);
@@ -95,9 +155,17 @@ export function AppProvider({
     return data.message;
   };
 
-  const logout = () => {
-    setUser(null);
-    setToken(null);
+  const logout = async () => {
+    try {
+      if (Platform.OS !== "web") {
+        await SecureStore.deleteItemAsync(TOKEN_KEY);
+      }
+      setUser(null);
+      setToken(null);
+    } catch (error) {
+      console.error("Logout failed:", error);
+      Alert.alert("Logout failed", "Please try again.");
+    }
   };
 
   return (
