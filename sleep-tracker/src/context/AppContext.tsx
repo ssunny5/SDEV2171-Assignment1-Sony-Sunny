@@ -17,6 +17,15 @@ type User = {
   email: string;
 };
 
+export type SleepEntry = {
+  id: number;
+  userId: string;
+  date: string;
+  bedTime: string;
+  wakeTime: string;
+  quality: number;
+};
+
 type AppContextType = {
   user: User | null;
   token: string | null;
@@ -31,6 +40,10 @@ type AppContextType = {
     password: string
   ) => Promise<string>;
   logout: () => Promise<void>;
+  sleepEntries: SleepEntry[];
+  sleepLoading: boolean;
+  sleepError: string;
+  loadSleepEntries: () => Promise<void>;
 };
 
 const AppContext = createContext<AppContextType | undefined>(
@@ -45,6 +58,9 @@ export function AppProvider({
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isRestoring, setIsRestoring] = useState(true);
+  const [sleepEntries, setSleepEntries] = useState<SleepEntry[]>([]);
+  const [sleepLoading, setSleepLoading] = useState(false);
+  const [sleepError, setSleepError] = useState("");
 
   const isAuthenticated = user !== null && token !== null;
 
@@ -162,9 +178,64 @@ export function AppProvider({
       }
       setUser(null);
       setToken(null);
+      setSleepEntries([]);
+      setSleepLoading(false);
+      setSleepError("");
     } catch (error) {
       console.error("Logout failed:", error);
       Alert.alert("Logout failed", "Please try again.");
+    }
+  };
+
+  const loadSleepEntries = async () => {
+    if (!token) {
+      return;
+    }
+
+    setSleepLoading(true);
+    setSleepError("");
+
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/sleep-entries`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (response.status === 401) {
+        await logout();
+        Alert.alert(
+          "Session expired",
+          "Please log in again."
+        );
+        return;
+      }
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || "Failed to load sleep entries."
+        );
+      }
+
+      if (!Array.isArray(data.entries)) {
+        throw new Error("Unexpected data received from the server.");
+      }
+
+      setSleepEntries(data.entries);
+    } catch (error) {
+      setSleepError(
+        error instanceof Error
+          ? error.message
+          : "Unable to load sleep entries."
+      );
+    } finally {
+      setSleepLoading(false);
     }
   };
 
@@ -180,12 +251,18 @@ export function AppProvider({
         login,
         register,
         logout,
+        sleepEntries,
+        sleepLoading,
+        sleepError,
+        loadSleepEntries,
       }}
     >
       {children}
     </AppContext.Provider>
   );
 }
+
+
 
 export function useAppContext() {
   const context = useContext(AppContext);
