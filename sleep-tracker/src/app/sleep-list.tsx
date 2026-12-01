@@ -1,4 +1,3 @@
-
 import { useAppContext, type SleepEntry } from "@/context/AppContext";
 import {
   ActivityIndicator,

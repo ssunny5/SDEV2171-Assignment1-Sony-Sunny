@@ -9,18 +9,21 @@ import {
 } from "react-native";
 import { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useAppContext } from "@/context/AppContext";
 
 
 export default function SleepEntryScreen() {
+  const { addSleepEntry, sleepLoading } = useAppContext();
   // Form state
   const [date, setDate] = useState("");
   const [bedTime, setBedTime] = useState("");
   const [wakeTime, setWakeTime] = useState("");
-  const [sleepQuality, setSleepQuality] = useState("Good");
+  const [sleepQuality, setSleepQuality] = useState(3);
 
   // Validation and feedback state
   const [submitted, setSubmitted] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   // Validate date format and actual calendar date
   const isValidDate = (value: string): boolean => {
@@ -55,7 +58,11 @@ export default function SleepEntryScreen() {
   const showBedFeedback = submitted || bedTime.length > 0;
   const showWakeFeedback = submitted || wakeTime.length > 0;
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    if (saving || sleepLoading) {
+      return;
+    }
+
     setSubmitted(true);
     setSuccess(false);
 
@@ -64,7 +71,6 @@ export default function SleepEntryScreen() {
       return;
     }
 
-    // Store the submitted entry in local component state only
     const sleepEntry = {
       date: date.trim(),
       bedTime: bedTime.trim(),
@@ -72,17 +78,32 @@ export default function SleepEntryScreen() {
       quality: sleepQuality,
     };
 
-    console.log("Sleep entry submitted:", sleepEntry);
+    setSaving(true);
 
-    // Show success feedback
-    setSuccess(true);
+    try {
+      // Save entry through the shared context
+      await addSleepEntry(sleepEntry);
 
-    // Reset the form
-    setDate("");
-    setBedTime("");
-    setWakeTime("");
-    setSleepQuality("Good");
-    setSubmitted(false);
+      // Show success feedback
+      setSuccess(true);
+
+      // Reset the form after successful submission
+      setDate("");
+      setBedTime("");
+      setWakeTime("");
+      setSleepQuality(3);
+      setSubmitted(false);
+
+    } catch (error) {
+      Alert.alert(
+        "Unable to save sleep entry",
+        error instanceof Error
+          ? error.message
+          : "Please try again."
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -94,7 +115,7 @@ export default function SleepEntryScreen() {
         <Text style={styles.title}>Log Your Sleep</Text>
 
         <Text style={styles.subtitle}>
-          Enter information about your previous night's sleep.
+          Enter information about your previous night&apos;s sleep.
         </Text>
 
         {/* Date Input */}
@@ -104,9 +125,9 @@ export default function SleepEntryScreen() {
           style={[
             styles.inputContainer,
             showDateFeedback &&
-              (dateValid
-                ? styles.inputSuccess
-                : styles.inputError),
+            (dateValid
+              ? styles.inputSuccess
+              : styles.inputError),
           ]}
         >
           <TextInput
@@ -114,6 +135,7 @@ export default function SleepEntryScreen() {
             placeholder="YYYY-MM-DD"
             placeholderTextColor="#9CA3AF"
             value={date}
+            editable={!saving}
             onChangeText={(value) => {
               setDate(value);
               setSuccess(false);
@@ -146,9 +168,9 @@ export default function SleepEntryScreen() {
           style={[
             styles.inputContainer,
             showBedFeedback &&
-              (bedTimeValid
-                ? styles.inputSuccess
-                : styles.inputError),
+            (bedTimeValid
+              ? styles.inputSuccess
+              : styles.inputError),
           ]}
         >
           <TextInput
@@ -188,9 +210,9 @@ export default function SleepEntryScreen() {
           style={[
             styles.inputContainer,
             showWakeFeedback &&
-              (wakeTimeValid
-                ? styles.inputSuccess
-                : styles.inputError),
+            (wakeTimeValid
+              ? styles.inputSuccess
+              : styles.inputError),
           ]}
         >
           <TextInput
@@ -227,27 +249,34 @@ export default function SleepEntryScreen() {
         <Text style={styles.label}>Sleep Quality</Text>
 
         <View style={styles.sleepQualityContainer}>
-          {["Poor", "Fair", "Good", "Great"].map((quality) => (
+          {[
+            { label: "Poor", value: 1 },
+            { label: "Fair", value: 2 },
+            { label: "Good", value: 3 },
+            { label: "Great", value: 4 },
+            { label: "Excellent", value: 5 },
+          ].map((quality) => (
             <Pressable
-              key={quality}
+              key={quality.value}
+              disabled={saving}
               onPress={() => {
-                setSleepQuality(quality);
+                setSleepQuality(quality.value);
                 setSuccess(false);
               }}
               style={[
                 styles.sleepQualityButton,
-                sleepQuality === quality &&
-                  styles.selectedSleepQualityButton,
+                sleepQuality === quality.value &&
+                styles.selectedSleepQualityButton,
               ]}
             >
               <Text
                 style={[
                   styles.sleepQualityButtonText,
-                  sleepQuality === quality &&
-                    styles.selectedSleepQualityButtonText,
+                  sleepQuality === quality.value &&
+                  styles.selectedSleepQualityButtonText,
                 ]}
               >
-                {quality}
+                {quality.label}
               </Text>
             </Pressable>
           ))}
@@ -276,13 +305,19 @@ export default function SleepEntryScreen() {
         {/* Save Button */}
         <Pressable
           onPress={handleSave}
+          disabled={saving || sleepLoading}
           style={({ pressed }) => [
             styles.saveButton,
             pressed && styles.saveButtonPressed,
+            (saving || sleepLoading) && styles.disabledButton,
           ]}
         >
           <Text style={styles.saveButtonText}>
-            Save Sleep Log
+            {saving
+              ? "Saving..."
+              : sleepLoading
+                ? "Loading..."
+                : "Save Sleep Log"}
           </Text>
         </Pressable>
       </ScrollView>
@@ -376,23 +411,6 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
 
-  // Sleep quality buttons
-  sleepQualityContainer: {
-    flexDirection: "row",
-    gap: 8,
-    marginBottom: 30,
-  },
-
-  sleepQualityButton: {
-    flex: 1,
-    backgroundColor: "#EEF2E5",
-    paddingVertical: 12,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#D9E2CC",
-    alignItems: "center",
-  },
-
   selectedSleepQualityButton: {
     backgroundColor: "#166534",
     borderColor: "#166534",
@@ -468,4 +486,28 @@ const styles = StyleSheet.create({
     opacity: 0.8,
     transform: [{ scale: 0.98 }],
   },
+
+  sleepQualityContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginBottom: 30,
+  },
+
+  sleepQualityButton: {
+    flexGrow: 1,
+    minWidth: 80,
+    backgroundColor: "#EEF2E5",
+    paddingVertical: 12,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#D9E2CC",
+    alignItems: "center",
+  },
+
+  disabledButton: {
+    opacity: 0.6,
+  },
+
 });

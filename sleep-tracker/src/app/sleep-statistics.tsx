@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useAppContext, type SleepEntry } from "@/context/AppContext";
 import {
   ActivityIndicator,
   Pressable,
@@ -11,17 +11,6 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import StatCard from "@/components/StatCard";
-
-// Local backend API 
-const API_URL = "http://10.0.2.2:3000/sleep-entries";
-
-type SleepEntry = {
-  id: number;
-  date: string;
-  bedTime: string;
-  wakeTime: string;
-  quality: number | string;
-};
 
 type SleepStats = {
   totalEntries: number;
@@ -56,24 +45,6 @@ const calculateDuration = (bedTime: string, wakeTime: string): number => {
 
 // Handle sleep periods crossing midnight
   return (wakeMinutes - bedMinutes + 1440) % 1440;
-};
-
-// Convert numerical or categorical quality values to a score
-const qualityToNumber = (quality: number | string): number => {
-  if (typeof quality === "number") {
-    return quality;
-  }
-
-  const qualityMap: Record<string, number> = {
-    poor: 1,
-    fair: 2,
-    good: 3,
-    great: 4,
-  };
-
-  const normalized = quality.trim().toLowerCase();
-
-  return qualityMap[normalized] ?? Number(normalized);
 };
 
 // Calculate a clock-time average using circular arithmetic.
@@ -116,8 +87,8 @@ const calculateStatistics = (entries: SleepEntry[]): SleepStats => {
   );
 
   const qualityScores = entries
-    .map((entry) => qualityToNumber(entry.quality))
-    .filter((score) => Number.isFinite(score));
+    .map((entry) => entry.quality)
+    .filter((score) => Number.isFinite(score) && score >= 1 && score <= 5);
 
   const averageQuality =
     qualityScores.length > 0
@@ -144,39 +115,12 @@ const calculateStatistics = (entries: SleepEntry[]): SleepStats => {
 };
 
 export default function SleepStatisticsScreen() {
-  const [entries, setEntries] = useState<SleepEntry[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const loadSleepEntries = async () => {
-    setLoading(true);
-    setError("");
-
-    try {
-      const response = await fetch(API_URL);
-
-      if (!response.ok) {
-        throw new Error(`Server returned ${response.status}`);
-      }
-
-      const data: SleepEntry[] = await response.json();
-
-      if (!Array.isArray(data)) {
-        throw new Error("Invalid server response");
-      }
-
-      setEntries(data);
-    } catch (err) {
-      console.error("Failed to load statistics:", err);
-      setError("Unable to load sleep statistics. Check your backend server.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadSleepEntries();
-  }, []);
+  const { 
+    sleepEntries: entries,
+    sleepLoading: loading,
+    sleepError: error,
+    loadSleepEntries,
+  } = useAppContext();
 
   const stats =
     entries.length > 0 ? calculateStatistics(entries) : null;
@@ -218,7 +162,7 @@ export default function SleepStatisticsScreen() {
 
               <StatCard
                 value={stats.averageQuality}
-                label="Average Sleep Quality"
+                label="Average Sleep Quality (out of 5)"
               />
 
               <StatCard
