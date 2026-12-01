@@ -1,10 +1,20 @@
 import { Stack } from "expo-router";
 import { AppProvider, useAppContext } from "@/context/AppContext";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
 
 function AppNavigator(){
-  const { isAuthenticated } = useAppContext();
-  
+  const { isAuthenticated, isRestoring } = useAppContext();
+
+  if (isRestoring) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color="#166534" />
+        <Text style={styles.loadingText}>Restoring session...</Text>
+      </View>
+    );
+  }
+
   return(
     <Stack
       screenOptions={{
@@ -54,5 +64,20 @@ export default function RootLayout() {
     <AppProvider>
       <AppNavigator/>
     </AppProvider>
-  )
+  );
 }
+
+const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    backgroundColor: "#F7F8F1",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  loadingText: {
+    fontSize: 16,
+    color: "#166534",
+    marginTop: 15,
+  },
+});
