@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useAppContext, type SleepEntry } from "@/context/AppContext";
 import {
   ActivityIndicator,
   FlatList,
@@ -9,17 +9,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-// Android emulator accesses the host machine through 10.0.2.2
-const API_URL = "http://10.0.2.2:3000/sleep-entries";
-
-type SleepEntry = {
-  id: number;
-  date: string;
-  bedTime: string;
-  wakeTime: string;
-  quality: number | string;
-};
 
 // Reusable component for displaying a sleep entry
 function SleepEntryCard({ entry }: { entry: SleepEntry }) {
@@ -50,38 +39,12 @@ function SleepEntryCard({ entry }: { entry: SleepEntry }) {
 }
 
 export default function SleepListScreen() {
-  const [entries, setEntries] = useState<SleepEntry[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const loadSleepEntries = async () => {
-    setLoading(true);
-    setError("");
-
-    try {
-      const response = await fetch(API_URL);
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch sleep entries.");
-      }
-
-      const data: SleepEntry[] = await response.json();
-
-      if (!Array.isArray(data)) {
-        throw new Error("Unexpected data received from the server.");
-      }
-
-      setEntries(data);
-    } catch (err) {
-      setError("Unable to load sleep entries. Check your backend server.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadSleepEntries();
-  }, []);
+  const { 
+    sleepEntries: entries,
+    sleepLoading: loading,
+    sleepError: error,
+    loadSleepEntries,
+  } = useAppContext();
 
   return (
     <SafeAreaView style={styles.container}>
