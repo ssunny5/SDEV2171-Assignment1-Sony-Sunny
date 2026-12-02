@@ -83,7 +83,7 @@ cd Assignment-3/backend
 npm ci
 ```
 
-Create a `.env` file using the provided `.env.example` file as a template.
+The backend includes a preconfigured .env file for local development. If it is missing, create it using the provided .env.example file as a template.
 
 Example development configuration:
 
