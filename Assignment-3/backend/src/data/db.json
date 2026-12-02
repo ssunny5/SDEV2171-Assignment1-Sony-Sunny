@@ -27,6 +27,13 @@
       "email": "sony.sunny@example.com",
       "passwordHash": "$2b$10$wEJ.978.d9ufvNypzgnVvuXV7JgvAZfejqV9Vc5p/zd7NbzR9BbZ.",
       "createdAt": "2026-12-01T06:04:53.676Z"
+    },
+    {
+      "id": "user_1796177338827_prrx22zz",
+      "name": "newuser",
+      "email": "newuser@example.com",
+      "passwordHash": "$2b$10$mMAo1AcniSTiDCgnIUfCjuizhx6ctF1ptjytwC7hxbVxCgwDqUhSW",
+      "createdAt": "2026-12-02T02:08:58.827Z"
     }
   ],
   "sleep-entries": [
@@ -77,6 +84,14 @@
       "bedTime": "00:59",
       "wakeTime": "06:00",
       "quality": 1
+    },
+    {
+      "id": 7,
+      "userId": "user_seed_001",
+      "date": "2026-12-01",
+      "bedTime": "23:00",
+      "wakeTime": "07:30",
+      "quality": 5
     }
   ]
 }
