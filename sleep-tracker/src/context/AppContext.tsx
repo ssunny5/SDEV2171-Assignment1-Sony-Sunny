@@ -87,6 +87,12 @@ export function AppProvider({
           return;
         }
 
+        const controller = new AbortController();
+
+        const timeout = setTimeout(() => {
+          controller.abort();
+        }, 5000);
+
         const response = await fetch(
           `${API_BASE_URL}/auth/me`,
           {
@@ -94,8 +100,11 @@ export function AppProvider({
             headers: {
               Authorization: `Bearer ${savedToken}`,
             },
+            signal: controller.signal,
           }
-        );
+        ).finally(() => {
+          clearTimeout(timeout);
+        });
 
         if (response.status === 401) {
           await SecureStore.deleteItemAsync(TOKEN_KEY);
@@ -111,7 +120,7 @@ export function AppProvider({
         setUser(data.user);
         setToken(savedToken);
       } catch (error) {
-        console.error("Session restoration failed:", error);
+        console.warn("Session restoration failed:", error);
       } finally {
         setIsRestoring(false);
       }
@@ -291,6 +300,8 @@ export function AppProvider({
 
   useEffect(() => {
     if (isAuthenticated) {
+      // Synchronize shared sleep data with the authenticated session.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       loadSleepEntries();
     }
   }, [isAuthenticated, loadSleepEntries]);
