@@ -138,8 +138,7 @@ For other platforms, update the API base URL as appropriate:
 | Platform | Backend URL |
 |---|---|
 | Android Emulator | http://10.0.2.2:4000 |
-| iOS Simulator | http://localhost:4000 |
-| Physical Device | http://HOST_IP:4000 |
+
 
 For physical device testing, replace `HOST_IP` with the development computer's local network IP address.
 
