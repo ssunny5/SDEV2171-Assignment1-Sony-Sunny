@@ -1,3 +1,9 @@
+## Assignment 3 Reflection
+
+[View Assignment 3 Reflection](../Assignment-3/REFLEC.md)
+
+
+
 # Assignment 2: State and Dynamic Data
 
 ## Reflection Prompt
