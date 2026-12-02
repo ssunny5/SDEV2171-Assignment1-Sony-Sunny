@@ -5,8 +5,46 @@ import { router } from "expo-router";
 import NavigationCard from "@/components/NavigationCard";
 import { useAppContext } from "@/context/AppContext";
 
+const calculateSleepDuration = (
+  bedTime: string,
+  wakeTime: string
+): string => {
+  const [bedHours, bedMinutes] = bedTime.split(":").map(Number);
+  const [wakeHours, wakeMinutes] = wakeTime.split(":").map(Number);
+
+  const bedTotal = bedHours * 60 + bedMinutes;
+  const wakeTotal = wakeHours * 60 + wakeMinutes;
+
+  const duration = (wakeTotal - bedTotal + 1440) % 1440;
+
+  const hours = Math.floor(duration / 60);
+  const minutes = duration % 60;
+
+  return `${hours}h ${minutes}m`;
+};
+
+const getQualityLabel = (quality: number): string => {
+  const qualityLabels: Record<number, string> = {
+    1: "Poor",
+    2: "Fair",
+    3: "Good",
+    4: "Great",
+    5: "Excellent",
+  };
+
+  return qualityLabels[quality] ?? "Unknown";
+};
+
 export default function HomeScreen() {
-  const { user, logout } = useAppContext();
+  const { user,
+    logout,
+    sleepEntries,
+    sleepLoading,
+    sleepError,
+    loadSleepEntries,
+  } = useAppContext();
+
+  const latestEntry = [...sleepEntries].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)[0];
 
   return (
     <SafeAreaView style={styles.container} edges={["bottom"]}>
@@ -29,9 +67,52 @@ export default function HomeScreen() {
         </View>
 
         <View style={styles.summary}>
-          <Text style={styles.summaryLabel}>Last Night</Text>
-          <Text style={styles.summaryValue}>7h 32m</Text>
-          <Text style={styles.summaryDescription}>Good sleep quality</Text>
+          <Text style={styles.summaryLabel}>Latest Sleep Record</Text>
+
+          {sleepLoading ? (
+            <Text style={styles.summaryDescription}>
+              Loading sleep data...
+            </Text>
+          ) : sleepError ? (
+            <>
+              <Text style={styles.summaryDescription}>
+                {sleepError}
+              </Text>
+
+              <Pressable onPress={loadSleepEntries}>
+                <Text style={styles.retryText}>Try Again</Text>
+              </Pressable>
+            </>
+          ) : latestEntry ? (
+            <>
+              <Text style={styles.summaryValue}>
+                {calculateSleepDuration(
+                  latestEntry.bedTime,
+                  latestEntry.wakeTime
+                )}
+              </Text>
+
+              <Text style={styles.summaryDescription}>
+                {getQualityLabel(latestEntry.quality)} sleep quality
+              </Text>
+
+              <Text style={styles.summaryDescription}>
+                {latestEntry.date}
+              </Text>
+            </>
+          ) : (
+            <>
+              <Text style={styles.summaryValue}>--</Text>
+
+              <Text style={styles.summaryDescription}>
+                No sleep records available.
+              </Text>
+
+              <Text style={styles.summaryDescription}>
+                Log your sleep to get started.
+              </Text>
+            </>
+          )}
         </View>
 
         <Text style={styles.sectionTitle}>
@@ -46,7 +127,7 @@ export default function HomeScreen() {
 
         <NavigationCard
           title="View Sleep History"
-          description="View your prevoius sleep records"
+          description="View your previous sleep records"
           onPress={() => router.push("/sleep-list")}
         />
 
@@ -150,5 +231,11 @@ const styles = StyleSheet.create({
     color: "#DC2626",
     fontSize: 16,
     fontWeight: "700",
+  },
+  retryText: {
+    color: "#FACC15",
+    fontSize: 15,
+    fontWeight: "700",
+    marginTop: 12,
   },
 });
