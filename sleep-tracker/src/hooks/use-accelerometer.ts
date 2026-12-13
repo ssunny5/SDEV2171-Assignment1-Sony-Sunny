@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Accelerometer } from "expo-sensors";
+import { AppState } from "react-native";
 
 import {
     calculateAverageMovement,
@@ -120,6 +121,12 @@ export function useAccelerometer() {
                 );
             }
 
+            if (AppState.currentState !== "active") {
+                throw new Error(
+                    "Keep the application open while collecting motion data."
+                );
+            }
+
             Accelerometer.setUpdateInterval(SAMPLE_INTERVAL);
 
             subscriptionRef.current = Accelerometer.addListener(
@@ -181,6 +188,24 @@ export function useAccelerometer() {
             cleanup();
         };
     }, [cleanup]);
+
+    useEffect(() => {
+        const subscription = AppState.addEventListener(
+            "change",
+            (nextAppState) => {
+                if (
+                    nextAppState !== "active" &&
+                    subscriptionRef.current !== null
+                ) {
+                    stopSampling();
+                }
+            }
+        );
+
+        return () => {
+            subscription.remove();
+        };
+    }, [stopSampling]);
 
     return {
         isSampling,
