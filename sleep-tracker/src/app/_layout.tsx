@@ -54,6 +54,11 @@ function AppNavigator(){
           name="sleep-statistics"
           options={{ title: "Sleep Statistics" }}
         />
+
+        <Stack.Screen
+          name="sleep-motion"
+          options={{ title: "Bedtime Motion Check" }}
+        />
       </Stack.Protected>
     </Stack>
   );
