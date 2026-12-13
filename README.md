@@ -7,7 +7,7 @@
 
 Sleep Tracker is a mobile application developed using React Native, Expo, and TypeScript. The application allows users to record sleep information, review sleep history, and analyze their sleep patterns.
 
-The project has been developed incrementally through Assignments 1, 2, and 3.
+The project has been developed incrementally through Assignments 1, 2, 3, and 4, covering mobile application development, backend integration, user authentication, and device hardware integration.
 
 ## Assignment Progress
 
@@ -40,6 +40,19 @@ The project has been developed incrementally through Assignments 1, 2, and 3.
 - Dynamic Home dashboard
 - Session restoration timeout and network error handling
 
+### Assignment 4 – Device Hardware Integration and Final App Polish
+
+- Accelerometer integration using Expo Sensors
+- Bedtime Motion Check screen
+- Real-time X, Y, and Z acceleration readings
+- Movement intensity classification (Low, Moderate, and High)
+- Manual and automatic sampling termination
+- Hardware availability and permission handling
+- Sensor subscription and timer cleanup
+- Foreground-only motion data collection
+- Authenticated navigation for the hardware feature
+- Hardware limitations and privacy considerations
+
 ## Technologies Used
 
 - React Native
@@ -51,12 +64,14 @@ The project has been developed incrementally through Assignments 1, 2, and 3.
 - Node.js
 - Express.js
 - JSON Web Token (JWT)
+- Expo Sensors
 
 ## Project Structure
 
 - `sleep-tracker/` – Mobile application source code
 - `Assignment-3/backend/` – Authentication and sleep entry backend
 - `Assignment-3/` – Assignment 3 specifications, rubric and reflection
+- `Assignment_4/` – Assignment 4 specifications, rubric and reflection
 - `screenshots/` – Application screenshots
 
 ## Getting Started
@@ -163,6 +178,58 @@ Users can also register a new account through the application.
 | GET | `/sleep-entries` | Yes |
 | POST | `/sleep-entries` | Yes |
 
+
+## Device Hardware Integration
+
+### Bedtime Motion Check
+
+The Bedtime Motion Check feature uses the device's accelerometer to provide additional movement context before bedtime.
+
+Authenticated users can:
+
+- Start and stop motion sampling.
+- View real-time X, Y, and Z acceleration readings.
+- View the number of collected samples.
+- Receive a movement intensity classification.
+- View the calculated average movement deviation.
+
+### Sampling Configuration
+
+| Parameter | Value |
+|---|---|
+| Hardware | Accelerometer |
+| Library | Expo Sensors |
+| Sampling interval | 100 ms |
+| Sampling frequency | Approximately 10 Hz |
+| Maximum sampling duration | 10 seconds |
+| Measurement unit | g |
+| Data storage | Temporary local memory |
+
+### Movement Classification
+
+| Average movement deviation | Classification |
+|---|---|
+| Below 0.05 g | Low |
+| 0.05 g to below 0.20 g | Moderate |
+| 0.20 g and above | High |
+
+### Permission Handling and Privacy
+
+The application checks motion permissions and hardware availability before collecting sensor data. Appropriate
+error messages are displayed if the sensor is unavailable or permission is denied.
+
+Sampling stops when the user navigates away from the screen or minimizes the application. Motion data is not permanently
+stored or uploaded to the backend.
+
+### Limitations
+
+The accelerometer measures device movement rather than actual user activity. The movement classification thresholds
+are application-defined and are not scientifically validated.
+
+This feature provides additional bedtime movement context and does not measure sleep quality, detect sleep stages,
+or diagnose sleep disorders.
+
+
 ## Code Verification
 
 Run the following commands from the `sleep-tracker` directory:
@@ -185,6 +252,12 @@ npx expo lint
 - [Rubric](./Assignment-3/RUBRIC.md)
 - [Backend Documentation](./Assignment-3/BACKEND.md)
 - [Completed Reflection](./Assignment-3/REFLEC.md)
+
+### Assignment 4
+
+- [Specifications](./Assignment_4/SPECS.md)
+- [Rubric](./Assignment_4/RUBRIC.md)
+- [Completed Reflection](./Assignment_4/REFLEC.md)
 
 ## Screenshots
 
