@@ -136,6 +136,13 @@ export default function HomeScreen() {
           description="Review your recent sleep patterns"
           onPress={() => router.push("/sleep-statistics")}
         />
+
+        <NavigationCard
+          title="Bedtime Motion Check"
+          description="Check your movement before bedtime"
+          onPress={() => router.push("/sleep-motion")}
+        />
+
         <Pressable
           style={styles.logoutButton}
           onPress={logout}
